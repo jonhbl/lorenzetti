@@ -93,6 +93,7 @@ add_subdirectory( reconstruction/calorimeter/CaloCellBuilder )
 add_subdirectory( reconstruction/calorimeter/CaloClusterBuilder )
 add_subdirectory( reconstruction/calorimeter/CaloRingsBuilder )
 add_subdirectory( reconstruction/calorimeter/CaloHitBuilder )
+add_subdirectory( reconstruction/calorimeter/OptimalFilterBuilder )
 
 
 add_subdirectory( reconstruction/io/RootStreamBuilder )
