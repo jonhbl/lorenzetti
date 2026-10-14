@@ -61,7 +61,7 @@ fi
 # Add libs and python to the path
 #
 export LD_LIBRARY_PATH=$PWD/lib:$LD_LIBRARY_PATH
-export PATH=$PWD/lib:$PATH:$PWD:$PWD/executables:$PWD/scripts/filters:$PWD/scripts/reco:$PWD/scripts/ATLAS:$PWD/scripts/scripts:$PWD/scripts/calibracao
+export PATH=$PWD/lib:$PATH:$PWD:$PWD/executables:$PWD/scripts/filters:$PWD/scripts/reco:$PWD/scripts/ATLAS:$PWD/scripts/scripts:$PWD/scripts/calibration
 export PYTHONPATH=$PWD/python:$PYTHONPATH
 export LORENZETTI_SCRIPTS_DIR=$PWD/scripts
 export LORENZETTI_EVTGEN_DATA_DIR=$PWD/data/evtgen

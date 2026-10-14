@@ -99,7 +99,7 @@ add_subdirectory( reconstruction/calorimeter/OptimalFilterBuilder )
 add_subdirectory( reconstruction/io/RootStreamBuilder )
 add_subdirectory( reconstruction/physics/EgammaBuilder )
 add_subdirectory( reconstruction/reco )
-add_subdirectory( reconstruction/calibracao )
+add_subdirectory( reconstruction/calibration )
 
 
 
