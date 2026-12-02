@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <info name="ATLAS_HEC" title="ATLAS_HEC, exact transcription of Lorenzetti HEC.py::getHECCfg" author="ported from LZT_ATLAS_GEOMETRY/python/v1/HEC.py::getHECCfg" url="no" status="development" version="0.3">
+    <comment>
+      Built with LorenzettiPlates_o1_v01 (k4geo/detector/calorimeter), which reproduces the two
+      volume builders of Lorenzetti DetectorConstruction_v1.cxx one to one: a Vacuum tube envelope
+      holding plain tube slices. Horizontal plates stack outwards from rmin (absorber first, then
+      gap); vertical plates stack along z from the face looking at the interaction point (gap
+      first, then absorber). Every thickness, radius, z position, layer count and material below
+      is the value in HEC.py::getHECCfg; nothing is added and nothing is dropped. Absorber and gap are both
+      sensitive because Lorenzetti CaloHitMaker sums the deposit of the whole volume.
+      Checked with scripts/material_scan_vs_lorenzetti.py (path length per material along rays
+      from the IP, as built vs. the Lorenzetti model). HEC2 starts at hec_start + 2 x hec1_zsize, as written in HEC.py (a 189 mm gap after HEC1), reproduced on purpose.
+    </comment>
+  </info>
+
+  <define>
+    <constant name="HEC1_rmin" value="372*mm"/>
+    <constant name="HEC23_rmin" value="475*mm"/>
+    <constant name="HEC_rmax" value="2030*mm"/>
+    <constant name="HEC1_zmin" value="4262*mm"/>
+    <constant name="HEC1_thickness" value="189*mm"/>
+    <constant name="HEC2_zmin" value="HEC1_zmin+2*HEC1_thickness"/>
+    <constant name="HEC2_thickness" value="336*mm"/>
+    <constant name="HEC3_zmin" value="HEC2_zmin+HEC2_thickness"/>
+    <constant name="HEC3_thickness" value="936*mm"/>
+  </define>
+
+  <readouts>
+    <readout name="HEC1Collection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="HEC1BwdCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="HEC2Collection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="HEC2BwdCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="HEC3Collection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="HEC3BwdCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+  </readouts>
+
+  <detectors>
+    <detector name="HEC1" type="LorenzettiPlates_o1_v01" id="DetID_HEC1" readout="HEC1Collection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="HEC1_rmin" rmax="HEC_rmax" dz="HEC1_thickness/2" z_offset="HEC1_zmin+HEC1_thickness/2"/>
+      <layer repeat="9">
+        <slice material="LAr" thickness="8.5*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Copper" thickness="12.5*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="HEC1_Bwd" type="LorenzettiPlates_o1_v01" id="DetID_HEC1_Bwd" readout="HEC1BwdCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="HEC1_rmin" rmax="HEC_rmax" dz="HEC1_thickness/2" z_offset="-(HEC1_zmin+HEC1_thickness/2)"/>
+      <layer repeat="9">
+        <slice material="LAr" thickness="8.5*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Copper" thickness="12.5*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="HEC2" type="LorenzettiPlates_o1_v01" id="DetID_HEC2" readout="HEC2Collection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="HEC23_rmin" rmax="HEC_rmax" dz="HEC2_thickness/2" z_offset="HEC2_zmin+HEC2_thickness/2"/>
+      <layer repeat="16">
+        <slice material="LAr" thickness="8.5*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Copper" thickness="12.5*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="HEC2_Bwd" type="LorenzettiPlates_o1_v01" id="DetID_HEC2_Bwd" readout="HEC2BwdCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="HEC23_rmin" rmax="HEC_rmax" dz="HEC2_thickness/2" z_offset="-(HEC2_zmin+HEC2_thickness/2)"/>
+      <layer repeat="16">
+        <slice material="LAr" thickness="8.5*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Copper" thickness="12.5*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="HEC3" type="LorenzettiPlates_o1_v01" id="DetID_HEC3" readout="HEC3Collection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="HEC23_rmin" rmax="HEC_rmax" dz="HEC3_thickness/2" z_offset="HEC3_zmin+HEC3_thickness/2"/>
+      <layer repeat="16">
+        <slice material="LAr" thickness="8.5*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Copper" thickness="50*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="HEC3_Bwd" type="LorenzettiPlates_o1_v01" id="DetID_HEC3_Bwd" readout="HEC3BwdCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="HEC23_rmin" rmax="HEC_rmax" dz="HEC3_thickness/2" z_offset="-(HEC3_zmin+HEC3_thickness/2)"/>
+      <layer repeat="16">
+        <slice material="LAr" thickness="8.5*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Copper" thickness="50*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+  </detectors>
+
+</lccdd>

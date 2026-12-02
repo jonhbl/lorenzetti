@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+  <!-- only the default world materials DD4hep needs before the GDML world replaces the top volume (copied from ATLAS_o1_v01) -->
+  <material name="Vacuum">
+    <!-- 1e-25 g/cm3 = Geant4 universe_mean_density, as Lorenzetti's "Vacuum" (was 1e-16) -->
+    <D type="density" unit="g/cm3" value="1e-25" />
+    <fraction n="1" ref="H" />
+  </material>
+  <material name="Air">
+    <D type="density" unit="g/cm3" value="0.0012"/>
+    <fraction n="0.754" ref="N"/>
+    <fraction n="0.234" ref="O"/>
+    <fraction n="0.012" ref="Ar"/>
+  </material>
+</materials>

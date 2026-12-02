@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <info name="ATLAS_DeadMaterials" title="ATLAS_DeadMaterials, exact transcription of Lorenzetti DeadMaterials.py" author="ported from LZT_ATLAS_GEOMETRY/python/v1/DeadMaterials.py" url="no" status="development" version="o1_v02">
+    <comment>
+      ATLAS_o1_v02: GALTIC geometry of Lorenzetti python_refactory (commit 2c51fa7, geometry/GALTIC/data/galtic_geometry.json).
+      The 27 active samplings are unchanged from ATLAS_o1_v01. The 7 dead-material volumes changed: GALTIC's
+      DeadMaterialBuilder (geometry/GALTIC/python/Layer.py) builds each one as ONE layer of absorber with the full
+      thickness rmax - rmin (or z_size for vertical plates) and gap_thickness = 0, and DetectorConstruction_v1.cxx
+      places no gap solid when gapThickness &lt;= 1e-5. So every dead material is now solid G4_Al:
+        DM::PS::Boundary     80 mm Al   (o1: 2 x (20 Al + 20 vacuum))
+        DM::LAr::Boundary   103 mm Al   (o1: 100 Al + 3 vacuum)
+        DM::TILE::Boundary  103 mm Al   (o1: 100 Al + 3 vacuum)
+        DM::Crack::EM::A/B  300 mm Al   (o1: 2 x (107 LAr + 43 Al)); the liquid argon is gone
+        DM::Crack::TILE::A/B 2001 mm Al (o1: 2000 Al + 1 vacuum)
+      Envelopes (rmin, rmax, z size, z centre), production cuts (1 mm, LorenzettiDMRegion) and plate orientation unchanged.
+    </comment>
+  </info>
+
+
+  <limits>
+    <limitset name="LorenzettiDMCuts">
+      <cut particles="e-" value="1" unit="mm"/>
+      <cut particles="e+" value="1" unit="mm"/>
+      <cut particles="gamma" value="1" unit="mm"/>
+      <cut particles="proton" value="0.7" unit="mm"/>
+    </limitset>
+  </limits>
+
+  <regions>
+    <region name="LorenzettiDMRegion" cut="0.7" lunit="mm" eunit="MeV" store_secondaries="false">
+      <limitsetref name="LorenzettiDMCuts"/>
+    </region>
+  </regions>
+
+  <detectors>
+    <detector name="DM_PS_Boundary" type="LorenzettiPlates_o1_v01" region="LorenzettiDMRegion" limits="LorenzettiDMCuts" vis="lzt_env_vis">
+      <dimensions plates="horizontal" rmin="1380*mm" dz="3400*mm"/>
+      <layer repeat="1">
+        <slice material="Aluminum" thickness="80*mm" vis="lzt_dm_vis"/>
+      </layer>
+    </detector>
+    <detector name="DM_LAr_Boundary" type="LorenzettiPlates_o1_v01" region="LorenzettiDMRegion" limits="LorenzettiDMCuts" vis="lzt_env_vis">
+      <dimensions plates="horizontal" rmin="1980*mm" dz="3400*mm"/>
+      <layer repeat="1">
+        <slice material="Aluminum" thickness="103*mm" vis="lzt_dm_vis"/>
+      </layer>
+    </detector>
+    <detector name="DM_TILE_Boundary" type="LorenzettiPlates_o1_v01" region="LorenzettiDMRegion" limits="LorenzettiDMCuts" vis="lzt_env_vis">
+      <dimensions plates="horizontal" rmin="2180*mm" dz="3024*mm"/>
+      <layer repeat="1">
+        <slice material="Aluminum" thickness="103*mm" vis="lzt_dm_vis"/>
+      </layer>
+    </detector>
+    <detector name="DM_CrackEM_A" type="LorenzettiPlates_o1_v01" region="LorenzettiDMRegion" limits="LorenzettiDMCuts" vis="lzt_env_vis">
+      <dimensions plates="vertical" rmin="900*mm" rmax="2232*mm" dz="150*mm" z_offset="3567.5*mm"/>
+      <layer repeat="1">
+        <slice material="Aluminum" thickness="300*mm" vis="lzt_dm_vis"/>
+      </layer>
+    </detector>
+    <detector name="DM_CrackTile_A" type="LorenzettiPlates_o1_v01" region="LorenzettiDMRegion" limits="LorenzettiDMCuts" vis="lzt_env_vis">
+      <dimensions plates="horizontal" rmin="2283*mm" dz="340*mm" z_offset="3364*mm"/>
+      <layer repeat="1">
+        <slice material="Aluminum" thickness="2001*mm" vis="lzt_dm_vis"/>
+      </layer>
+    </detector>
+    <detector name="DM_CrackEM_B" type="LorenzettiPlates_o1_v01" region="LorenzettiDMRegion" limits="LorenzettiDMCuts" vis="lzt_env_vis">
+      <dimensions plates="vertical" rmin="900*mm" rmax="2232*mm" dz="150*mm" z_offset="-3567.5*mm"/>
+      <layer repeat="1">
+        <slice material="Aluminum" thickness="300*mm" vis="lzt_dm_vis"/>
+      </layer>
+    </detector>
+    <detector name="DM_CrackTile_B" type="LorenzettiPlates_o1_v01" region="LorenzettiDMRegion" limits="LorenzettiDMCuts" vis="lzt_env_vis">
+      <dimensions plates="horizontal" rmin="2283*mm" dz="340*mm" z_offset="-3364*mm"/>
+      <layer repeat="1">
+        <slice material="Aluminum" thickness="2001*mm" vis="lzt_dm_vis"/>
+      </layer>
+    </detector>
+  </detectors>
+
+</lccdd>

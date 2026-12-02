@@ -1,0 +1,12 @@
+! FCC-ee Z pole: e+e- -> Z/gamma* -> e+e-, sqrt(s) = 91.188 GeV (no underlying event: lepton beams).
+! Used for IDEA_o2_v01 instead of the LHC pp Zee sample (zee.cmnd, 14 TeV): the multi-TeV forward
+! remnants of the pp events hit IDEA's FCC-ee beam region and spray the whole calorimeter.
+Main:numberOfEvents = 100
+Beams:idA = 11                     ! e-
+Beams:idB = -11                    ! e+
+Beams:eCM = 91.188                 ! Z pole
+WeakSingleBoson:ffbar2gmZ = on     ! f fbar -> Z/gamma*
+WeakZ0:gmZmode = 0                 ! full Z/gamma* interference (default)
+23:onMode = off
+23:onIfMatch = -11 11              ! Z -> e+e- only
+PDF:lepton = on                    ! beam ISR (default)

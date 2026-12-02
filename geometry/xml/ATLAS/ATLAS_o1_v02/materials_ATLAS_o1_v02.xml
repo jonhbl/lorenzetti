@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+
+  <!-- Reused verbatim from k4geo/FCCee/ALLEGRO/compact/ALLEGRO_o1_v03/materials.xml -->
+  <!-- (that file in turn states these come from ATL-LARG-PUB-2009-001 for the -->
+  <!-- glue and steel compositions, i.e. they are already ATLAS EM calo values) -->
+
+  <!-- DD4hep's core bootstrap requires a material literally named "Vacuum" to exist -->
+  <!-- (fromXML() aborts with "Cannot find a material referenced by name:Vacuum" otherwise), -->
+  <!-- reused verbatim from ../../IDEA/IDEA_o2_v01/materials_o2_v01.xml. -->
+  <material name="Vacuum">
+    <!-- 1e-25 g/cm3 = Geant4 universe_mean_density, as Lorenzetti's "Vacuum" (was 1e-16) -->
+    <D type="density" unit="g/cm3" value="1e-25" />
+    <fraction n="1" ref="H" />
+  </material>
+
+  <!-- density 1.390 g/cm3 = Lorenzetti "liquidArgon" (DetectorConstruction_v1.cxx::DefineMaterials); was 1.396 (ALLEGRO value) until 2026-11-13 -->
+  <material name="LAr">
+    <D value="1.390" unit="g/cm3" />
+    <composite n="1" ref="Ar"/>
+  </material>
+
+  <!-- the driver fills the envelope/passive-plane placeholder volumes with "Air" directly in C++
+       (aLcdd.material("Air")), so it must resolve to a real material - reused verbatim from
+       ../../IDEA/IDEA_o2_v01/materials_o2_v01.xml rather than relying on a DD4hep default. -->
+  <material name="Air">
+    <D type="density" unit="g/cm3" value="0.0012"/>
+    <fraction n="0.754" ref="N"/>
+    <fraction n="0.234" ref="O"/>
+    <fraction n="0.012" ref="Ar"/>
+  </material>
+
+  <material name="PCB" state="solid">
+    <D unit="g/cm3" value="1.7"/>
+    <fraction n="0.180774" ref="Si"/>
+    <fraction n="0.405633" ref="O"/>
+    <fraction n="0.278042" ref="C"/>
+    <fraction n="0.0684428" ref="H"/>
+    <fraction n="0.0671091" ref="Br"/>
+  </material>
+
+  <!-- prepreg glue (C5H8O4Si) between steel and lead in the ATLAS EM calo absorber -->
+  <!-- from ATL-LARG-PUB-2009-001 -->
+  <material name="lArCaloGlue">
+    <D value="1.69" unit="g/cm3" />
+    <composite n="5" ref="C"/>
+    <composite n="8" ref="H" />
+    <composite n="4" ref="O" />
+    <composite n="1" ref="Si" />
+  </material>
+
+  <!-- stainless steel as in the ATLAS EM calo absorber -->
+  <!-- from ATL-LARG-PUB-2009-001 -->
+  <material name="lArCaloSteel">
+    <D value="7.84" unit="g/cm3" />
+    <fraction n="0.7175" ref="Fe"/>
+    <fraction n="0.19"   ref="Cr" />
+    <fraction n="0.0925" ref="Ni" />
+  </material>
+
+  <!-- "Lead" and "Aluminum" are not redefined here: they already come from the -->
+  <!-- full element/material table in ../../IDEA/IDEA_o1_v03/elements_o1_v01.xml -->
+  <!-- included by the master file. -->
+
+  <!-- Tile calorimeter (steel + scintillator), reused verbatim from -->
+  <!-- ../../IDEA/IDEA_o2_v01/materials_o2_v01.xml. "Steel235" is used instead of the bare -->
+  <!-- "Fe" that k4geo/FCCee/ALLEGRO/.../HCalBarrel_TileCal_v03.xml references directly, to -->
+  <!-- avoid depending on whatever implicit element->material fallback made that resolve there. -->
+  <material name="Steel235">
+    <D value="7.85" unit="g/cm3"/>
+    <fraction n="0.998" ref="Fe"/>
+    <fraction n=".002" ref="C"/>
+  </material>
+
+  <material name="Polystyrene">
+    <D value="1.032" unit="g/cm3"/>
+    <composite n="19" ref="C"/>
+    <composite n="21" ref="H"/>
+  </material>
+
+  <!-- Tile scintillator, exactly Lorenzetti's "PLASTIC SCINTILLATOR" (DetectorConstruction_v1.cxx::
+       DefineMaterials): 1.032 g/cm3, H 8.5% + C 91.5% by mass. Polystyrene above (C19H21) gives
+       H 8.49% (Imean 64.749 vs 64.730 eV, e- cut 281.79 vs 281.815 keV) - replaced 2026-11-18. -->
+  <!-- Lorenzetti builds its own H and C elements for it: A = 1.0079 and 12.011 g/mole
+       (DD4hep's table has 1.00794 / 12.0107) -->
+  <element Z="1" formula="H" name="H_LZT"><atom type="A" unit="g/mol" value="1.0079"/></element>
+  <element Z="6" formula="C" name="C_LZT"><atom type="A" unit="g/mol" value="12.011"/></element>
+  <material name="PlasticScintillator">
+    <D value="1.032" unit="g/cm3"/>
+    <fraction n="0.085" ref="H_LZT"/>
+    <fraction n="0.915" ref="C_LZT"/>
+  </material>
+
+  <!-- Pure iron, matching Lorenzetti's Tile absorber material exactly (G4NistManager's "G4_Fe",
+       density 7.874 g/cm3) - added 2026-11-12 to replace "Steel235" (7.85 g/cm3, 99.8% Fe + 0.2% C)
+       in the Tile barrel absorber, per the TileCal thickness/material fix (see
+       HCalBarrel_ATLAS_o1_v02.xml's info/comment). Steel235 remains in use for the Tile end-plate/
+       face-plate/steel-support structural pieces, which are not part of Lorenzetti's own geometry
+       model and are unaffected by this fix. -->
+  <material name="Iron">
+    <D value="7.874" unit="g/cm3"/>
+    <composite n="1" ref="Fe"/>
+  </material>
+
+  <!-- HEC absorber (Lorenzetti: "G4_Cu") -->
+  <material name="Copper">
+    <D value="8.96" unit="g/cm3"/>
+    <composite n="1" ref="Cu"/>
+  </material>
+
+</materials>

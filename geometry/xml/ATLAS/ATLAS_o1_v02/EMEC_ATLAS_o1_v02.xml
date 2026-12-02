@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <info name="ATLAS_EMEC" title="ATLAS_EMEC, exact transcription of Lorenzetti EMEC.py::getLArEMECCfg" author="ported from LZT_ATLAS_GEOMETRY/python/v1/EMEC.py::getLArEMECCfg" url="no" status="development" version="0.3">
+    <comment>
+      Built with LorenzettiPlates_o1_v01 (k4geo/detector/calorimeter), which reproduces the two
+      volume builders of Lorenzetti DetectorConstruction_v1.cxx one to one: a Vacuum tube envelope
+      holding plain tube slices. Horizontal plates stack outwards from rmin (absorber first, then
+      gap); vertical plates stack along z from the face looking at the interaction point (gap
+      first, then absorber). Every thickness, radius, z position, layer count and material below
+      is the value in EMEC.py::getLArEMECCfg; nothing is added and nothing is dropped. Absorber and gap are both
+      sensitive because Lorenzetti CaloHitMaker sums the deposit of the whole volume.
+      Checked with scripts/material_scan_vs_lorenzetti.py (path length per material along rays
+      from the IP, as built vs. the Lorenzetti model). Replaces GenericCalEndcap_o1_v01, which stacked absorber first on the +z side; Lorenzetti puts the gap on the IP side for both signs of z.
+    </comment>
+  </info>
+
+  <define>
+    <constant name="PSE_rmin" value="1232*mm"/>
+    <constant name="PSE_rmax" value="1700*mm"/>
+    <constant name="PSE_zmin" value="3735*mm"/>
+    <constant name="PSE_thickness" value="5*mm"/>
+    <constant name="EMEC_rmin" value="302*mm"/>
+    <constant name="EMEC_rmax" value="2042*mm"/>
+    <constant name="EMEC1_zmin" value="PSE_zmin+PSE_thickness"/>
+    <constant name="EMEC1_thickness" value="96*mm"/>
+    <constant name="EMEC2_zmin" value="EMEC1_zmin+EMEC1_thickness"/>
+    <constant name="EMEC2_thickness" value="330*mm"/>
+    <constant name="EMEC3_zmin" value="EMEC2_zmin+EMEC2_thickness"/>
+    <constant name="EMEC3_thickness" value="54*mm"/>
+  </define>
+
+  <readouts>
+    <readout name="PSECollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="PSEBwdCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="EMEC1Collection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="EMEC1BwdCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="EMEC2Collection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="EMEC2BwdCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="EMEC3Collection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="EMEC3BwdCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+  </readouts>
+
+  <detectors>
+    <detector name="PSE" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_PSE" readout="PSECollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="PSE_rmin" rmax="PSE_rmax" dz="PSE_thickness/2" z_offset="PSE_zmin+PSE_thickness/2"/>
+      <layer repeat="1">
+        <slice material="LAr" thickness="4.99*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Vacuum" thickness="0.01*mm" sensitive="yes" vis="lzt_vac_vis"/>
+      </layer>
+    </detector>
+    <detector name="PSE_Bwd" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_PSE_Bwd" readout="PSEBwdCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="PSE_rmin" rmax="PSE_rmax" dz="PSE_thickness/2" z_offset="-(PSE_zmin+PSE_thickness/2)"/>
+      <layer repeat="1">
+        <slice material="LAr" thickness="4.99*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Vacuum" thickness="0.01*mm" sensitive="yes" vis="lzt_vac_vis"/>
+      </layer>
+    </detector>
+    <detector name="EMEC1" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_EMEC1" readout="EMEC1Collection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="EMEC_rmin" rmax="EMEC_rmax" dz="EMEC1_thickness/2" z_offset="EMEC1_zmin+EMEC1_thickness/2"/>
+      <layer repeat="16">
+        <slice material="LAr" thickness="3.73*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Lead" thickness="2.27*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="EMEC1_Bwd" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_EMEC1_Bwd" readout="EMEC1BwdCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="EMEC_rmin" rmax="EMEC_rmax" dz="EMEC1_thickness/2" z_offset="-(EMEC1_zmin+EMEC1_thickness/2)"/>
+      <layer repeat="16">
+        <slice material="LAr" thickness="3.73*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Lead" thickness="2.27*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="EMEC2" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_EMEC2" readout="EMEC2Collection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="EMEC_rmin" rmax="EMEC_rmax" dz="EMEC2_thickness/2" z_offset="EMEC2_zmin+EMEC2_thickness/2"/>
+      <layer repeat="55">
+        <slice material="LAr" thickness="3.73*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Lead" thickness="2.27*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="EMEC2_Bwd" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_EMEC2_Bwd" readout="EMEC2BwdCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="EMEC_rmin" rmax="EMEC_rmax" dz="EMEC2_thickness/2" z_offset="-(EMEC2_zmin+EMEC2_thickness/2)"/>
+      <layer repeat="55">
+        <slice material="LAr" thickness="3.73*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Lead" thickness="2.27*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="EMEC3" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_EMEC3" readout="EMEC3Collection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="EMEC_rmin" rmax="EMEC_rmax" dz="EMEC3_thickness/2" z_offset="EMEC3_zmin+EMEC3_thickness/2"/>
+      <layer repeat="9">
+        <slice material="LAr" thickness="3.59*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Lead" thickness="2.41*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+    <detector name="EMEC3_Bwd" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_EMEC3_Bwd" readout="EMEC3BwdCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_ENDCAP"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="vertical" rmin="EMEC_rmin" rmax="EMEC_rmax" dz="EMEC3_thickness/2" z_offset="-(EMEC3_zmin+EMEC3_thickness/2)"/>
+      <layer repeat="9">
+        <slice material="LAr" thickness="3.59*mm" sensitive="yes" vis="lzt_lar_vis"/>
+        <slice material="Lead" thickness="2.41*mm" sensitive="yes" vis="lzt_abs_vis"/>
+      </layer>
+    </detector>
+  </detectors>
+
+</lccdd>

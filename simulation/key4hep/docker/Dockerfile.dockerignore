@@ -1,0 +1,12 @@
+# build context = repository root; keep only sources
+.git
+build
+build_local
+**/build
+**/build_linux
+**/install
+notebooks
+doc
+data
+*.root
+*.parquet

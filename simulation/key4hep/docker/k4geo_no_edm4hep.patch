@@ -1,0 +1,83 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index fef64fbb..fe7745a4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -91,6 +91,7 @@ if(NOT K4GEO_USE_LCIO)
+     TrackerBarrel_o1_v06_geo.cpp
+     TrackerEndcap_o1_v05_geo.cpp
+     TrackerEndcap_o2_v06_geo.cpp
++    TrackerEndcap_o2_v07_geo.cpp
+     StrawTubeTracker_o1_v01_geo.cpp
+     VertexBarrel_detailed_o1_v01_geo.cpp
+     VertexEndcap_o1_v05_geo.cpp
+@@ -133,25 +134,42 @@ if(DD4HEP_USE_PYROOT)
+ endif()
+ 
+ add_dd4hep_plugin(${PackageName} SHARED ${sources})
+-add_dd4hep_plugin(${PackageName}G4 SHARED ${G4sources})
++# NOTE (local, temporary patch - not upstream k4geo): find_package(EDM4HEP) above is not REQUIRED,
++# but this target unconditionally linked against podio::podioRootIO / EDM4HEP::edm4hep, which aren't
++# available here (no EDM4HEP/PODIO conda-forge package for this platform). Guarding on EDM4HEP_FOUND
++# so the main k4geo plugin (detector element factories) can still be built and used for
++# checkGeometry/geoDisplay without the EDM4hep-output Geant4 sensitive-action plugins.
++if(EDM4HEP_FOUND)
++  add_dd4hep_plugin(${PackageName}G4 SHARED ${G4sources})
++endif()
+ 
+ add_library(lcgeo ALIAS k4geo)
+ 
+ target_include_directories(${PackageName}   PRIVATE ${PROJECT_SOURCE_DIR}/detector/include )
+-target_include_directories(${PackageName}G4 PRIVATE ${PROJECT_SOURCE_DIR}/detector/include )
+ 
+ target_include_directories(${PackageName}   PRIVATE ${PROJECT_SOURCE_DIR}/detector/calorimeter/dual-readout/include )
+-target_include_directories(${PackageName}G4 PRIVATE ${PROJECT_SOURCE_DIR}/detector/calorimeter/dual-readout/include )
+ 
+ target_include_directories(${PackageName}   PRIVATE ${PROJECT_SOURCE_DIR}/detector/calorimeter/dual-readout-tubes/include )
+-target_include_directories(${PackageName}G4 PRIVATE ${PROJECT_SOURCE_DIR}/detector/calorimeter/dual-readout-tubes/include )
+ 
+ target_link_libraries(${PackageName}   DD4hep::DDCore DD4hep::DDRec DD4hep::DDParsers ROOT::Core detectorSegmentations)
+-target_link_libraries(${PackageName}G4 DD4hep::DDCore DD4hep::DDRec DD4hep::DDParsers DD4hep::DDG4 ROOT::Core detectorSegmentations podio::podioRootIO EDM4HEP::edm4hep ${Geant4_LIBRARIES})
++if(EDM4HEP_FOUND)
++  target_include_directories(${PackageName}G4 PRIVATE ${PROJECT_SOURCE_DIR}/detector/include )
++  target_include_directories(${PackageName}G4 PRIVATE ${PROJECT_SOURCE_DIR}/detector/calorimeter/dual-readout/include )
++  target_include_directories(${PackageName}G4 PRIVATE ${PROJECT_SOURCE_DIR}/detector/calorimeter/dual-readout-tubes/include )
++  target_link_libraries(${PackageName}G4 DD4hep::DDCore DD4hep::DDRec DD4hep::DDParsers DD4hep::DDG4 ROOT::Core detectorSegmentations podio::podioRootIO EDM4HEP::edm4hep ${Geant4_LIBRARIES})
++endif()
+ 
+ if(K4GEO_USE_LCIO)
+   target_link_libraries(${PackageName}   LCIO::lcio)
+-  target_link_libraries(${PackageName}G4 LCIO::lcio)
++  # NOTE (local, temporary patch - not upstream k4geo, same reason/convention as the EDM4HEP_FOUND
++  # guards above at lines 142/155-160): ${PackageName}G4 (k4geoG4) is only ever add_dd4hep_plugin'd
++  # when EDM4HEP_FOUND (line 142) - this was never hit on the host (no LCIO there, K4GEO_USE_LCIO
++  # effectively off), but DOES get hit inside the lorenzetti/lorenzetti docker image, which has a
++  # real LCIO install - without this guard, cmake errors "Cannot specify link libraries for target
++  # k4geoG4 which is not built by this project" when EDM4HEP is absent but LCIO is present.
++  if(EDM4HEP_FOUND)
++    target_link_libraries(${PackageName}G4 LCIO::lcio)
++  endif()
+ endif()
+ 
+ #Create this_package.sh file, and install
+@@ -168,10 +186,17 @@ add_subdirectory(detectorSegmentations)
+ add_subdirectory(detectorCommon)
+ 
+ # Destination directories are hardcoded because GNUdirectories are not included
+-install(TARGETS ${PackageName}  ${PackageName}G4
+-  EXPORT ${PROJECT_NAME}Targets
+-  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT shlib
+-)
++if(EDM4HEP_FOUND)
++  install(TARGETS ${PackageName}  ${PackageName}G4
++    EXPORT ${PROJECT_NAME}Targets
++    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT shlib
++  )
++else()
++  install(TARGETS ${PackageName}
++    EXPORT ${PROJECT_NAME}Targets
++    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT shlib
++  )
++endif()
+ 
+ #---Testing-------------------------------------------------------------------------
+ if(BUILD_TESTING)

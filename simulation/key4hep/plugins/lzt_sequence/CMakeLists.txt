@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.14)
+project(LorenzettiSequence CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# Lorenzetti python_refactory checkout and build (lzt_new container)
+# Lorenzetti checkout = this repository; its build directory (LZT_BUILD) holds liblorenzetti.so
+get_filename_component(_LZT_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../../.. ABSOLUTE)
+set(LZT_SRC ${_LZT_ROOT} CACHE PATH "")
+set(LZT_BUILD ${_LZT_ROOT}/build CACHE PATH "Lorenzetti build directory (with liblorenzetti.so)")
+find_package(DD4hep REQUIRED COMPONENTS DDCore DDG4)
+find_package(Geant4 REQUIRED)
+find_package(ROOT REQUIRED COMPONENTS Physics Tree Hist RIO)
+dd4hep_add_plugin(LorenzettiSequence SOURCES LorenzettiSequenceAction.cpp LorenzettiRegions.cpp LorenzettiAtlasStacking.cpp
+  USES DD4hep::DDCore DD4hep::DDG4 ${Geant4_LIBRARIES} ROOT::Physics ROOT::Tree ROOT::Hist ROOT::RIO)
+target_include_directories(LorenzettiSequence PRIVATE ${LZT_SRC}/kernel/GaugiKernel ${LZT_SRC}/kernel/G4Kernel)
+target_link_libraries(LorenzettiSequence PRIVATE ${LZT_BUILD}/liblorenzetti.so)

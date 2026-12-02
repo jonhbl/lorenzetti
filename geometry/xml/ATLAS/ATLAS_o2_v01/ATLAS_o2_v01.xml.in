@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+  <info name="ATLAS_o2_v01" title="Realistic ATLAS calorimeter of Lorenzetti python_refactory, imported from its own Geant4 world"
+        author="template; simulation/key4hep/run_atlas.sh writes the resolved copy" url="no" status="development" version="o2_v01">
+    <comment>
+      The whole geometry is Lorenzetti's own Geant4 world (commit 2c51fa7, simu_trf.py --detector ATLAS with
+      analysis/01_simulation/atlas_realistic_flags.py), written to lzt_atlas_realistic.gdml by G4GDMLParser and read back
+      here by DD4hep's ROOT GDML reader (DD4hep_ROOTGDMLParse -world): the GDML world (Vacuum tube, r 6 m, |z| 10 m)
+      becomes the DD4hep top volume, so every solid, placement and material is the Lorenzetti one (24854 logical volumes,
+      86321 placements, tubes and polycones only, 62 materials). No readout: hits are made by a stepping action that
+      applies Lorenzetti's hit rule. Production cuts: one region per Lorenzetti volume, from xml/lzt_atlas_cuts.txt (scripts/dump_lzt_cuts.py), attached by the LZT_AttachRegions plugin.
+    </comment>
+  </info>
+  <includes>
+    <gdmlFile ref="elements_o1_v01.xml"/>
+    <gdmlFile ref="materials_world_ATLAS_o2_v01.xml"/>
+  </includes>
+  <define>
+    <constant name="world_side" value="10*m"/>
+    <constant name="world_x" value="world_side"/>
+    <constant name="world_y" value="world_side"/>
+    <constant name="world_z" value="world_side"/>
+  </define>
+  <plugins>
+    <plugin name="DD4hep_ROOTGDMLParse">
+      <argument value="-input"/>
+      <argument value="@GDML@"/>
+      <argument value="-world"/>
+    </plugin>
+    <!-- Lorenzetti's per-volume regions and production cuts (lzt_sequence_plugin/LorenzettiRegions.cpp) -->
+    <plugin name="LZT_AttachRegions">
+      <argument value="-input"/>
+      <argument value="@CUTS@"/>
+    </plugin>
+  </plugins>
+</lccdd>

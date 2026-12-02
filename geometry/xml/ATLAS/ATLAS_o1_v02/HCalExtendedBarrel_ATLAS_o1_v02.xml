@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <info name="ATLAS_HCalExtendedBarrel" title="ATLAS_HCalExtendedBarrel, exact transcription of Lorenzetti TILE.py::getTileExtendedCfg" author="ported from LZT_ATLAS_GEOMETRY/python/v1/TILE.py::getTileExtendedCfg" url="no" status="development" version="0.3">
+    <comment>
+      Built with LorenzettiPlates_o1_v01 (k4geo/detector/calorimeter), which reproduces the two
+      volume builders of Lorenzetti DetectorConstruction_v1.cxx one to one: a Vacuum tube envelope
+      holding plain tube slices. Horizontal plates stack outwards from rmin (absorber first, then
+      gap); vertical plates stack along z from the face looking at the interaction point (gap
+      first, then absorber). Every thickness, radius, z position, layer count and material below
+      is the value in TILE.py::getTileExtendedCfg; nothing is added and nothing is dropped. Absorber and gap are both
+      sensitive because Lorenzetti CaloHitMaker sums the deposit of the whole volume.
+      Checked with scripts/material_scan_vs_lorenzetti.py (path length per material along rays
+      from the IP, as built vs. the Lorenzetti model). 
+    </comment>
+  </info>
+
+  <define>
+    <constant name="TileExt_rmin" value="2283*mm"/>
+    <constant name="TileExt_zstart" value="3704*mm"/>
+    <constant name="TileExt_zsize" value="2830*mm"/>
+    <constant name="TileExt_zcenter" value="TileExt_zstart+TileExt_zsize/2"/>
+    <constant name="TileExt_rmax" value="TileExt_rmin+2000*mm"/>
+  </define>
+
+  <readouts>
+    <readout name="TileExtACollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+    <readout name="TileExtBCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+  </readouts>
+
+  <detectors>
+    <detector name="TileExtendedBarrel_A" type="LorenzettiPlates_o1_v01" id="DetID_TileExtA" readout="TileExtACollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_BARREL"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="horizontal" rmin="TileExt_rmin" dz="TileExt_zsize/2" z_offset="TileExt_zcenter"/>
+      <layer repeat="4">
+        <slice material="Iron" thickness="60*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="PlasticScintillator" thickness="40*mm" sensitive="yes" vis="lzt_scint_vis"/>
+      </layer>
+      <layer repeat="11">
+        <slice material="Iron" thickness="62*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="PlasticScintillator" thickness="38*mm" sensitive="yes" vis="lzt_scint_vis"/>
+      </layer>
+      <layer repeat="5">
+        <slice material="Iron" thickness="62*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="PlasticScintillator" thickness="38*mm" sensitive="yes" vis="lzt_scint_vis"/>
+      </layer>
+    </detector>
+    <detector name="TileExtendedBarrel_B" type="LorenzettiPlates_o1_v01" id="DetID_TileExtB" readout="TileExtBCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_HADRONIC + DetType_BARREL"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="horizontal" rmin="TileExt_rmin" dz="TileExt_zsize/2" z_offset="-TileExt_zcenter"/>
+      <layer repeat="4">
+        <slice material="Iron" thickness="60*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="PlasticScintillator" thickness="40*mm" sensitive="yes" vis="lzt_scint_vis"/>
+      </layer>
+      <layer repeat="11">
+        <slice material="Iron" thickness="62*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="PlasticScintillator" thickness="38*mm" sensitive="yes" vis="lzt_scint_vis"/>
+      </layer>
+      <layer repeat="5">
+        <slice material="Iron" thickness="62*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="PlasticScintillator" thickness="38*mm" sensitive="yes" vis="lzt_scint_vis"/>
+      </layer>
+    </detector>
+  </detectors>
+
+</lccdd>

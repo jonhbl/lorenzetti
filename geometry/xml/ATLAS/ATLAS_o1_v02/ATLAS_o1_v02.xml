@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd xmlns:compact="http://www.lcsim.org/schemas/compact/1.0"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  xs:noNamespaceSchemaLocation="http://www.lcsim.org/schemas/compact/1.0/compact.xsd">
+
+  <info name="ATLAS_o1_v02"
+    title="ATLAS detector geometry, ported from the Lorenzetti fast-sim geometry (LZT_ATLAS_GEOMETRY) to DD4hep"
+    author="draft port, see ECalBarrel_ATLAS_o1_v02.xml for status/caveats"
+    url="no"
+    status="development"
+    version="o1_v02">
+    <comment>
+      Work-in-progress DD4hep compact description of the ATLAS detector, built to compare against/replace
+      the Lorenzetti-based fast simulation in ../../LZT_ATLAS_GEOMETRY.
+
+      Structure mirrors ../../IDEA/IDEA_o2_v01/IDEA_o2_v01.xml: one master file including one
+      sub-detector file per subsystem.
+
+      Status: calorimetry is in full (LAr EM barrel, Tile barrel + extended barrel, EMEC, HEC,
+      dead-material budget), all ported from the corresponding module in
+      LZT_ATLAS_GEOMETRY/python/v1/. Every sub-detector file below has an info/comment block
+      spelling out exactly what is a direct port of a Lorenzetti number vs. a placeholder reused
+      from elsewhere (mainly k4geo/FCCee/ALLEGRO) - read those before trusting any specific value,
+      in particular ECalBarrel_ATLAS_o1_v02.xml's InclinationAngle.
+
+      Validated with checkGeometry (0 overlaps/extrusions as of the last run) and cross-checked
+      volume-by-volume against Lorenzetti's own Python source (not just a hand transcription of it -
+      see extract_lorenzetti.py/extract_dd4hep.py/compare_with_lorenzetti.py and
+      README_VALIDATION.md for how and the latest result).
+
+      Not ported: Tracking.py is present in LZT_ATLAS_GEOMETRY but not wired into Lorenzetti's own
+      DetectorConstruction_v1 (commented out) - out of scope until it's actually needed on the
+      Lorenzetti side.
+    </comment>
+  </info>
+
+  <include ref="${DD4hepINSTALL}/DDDetectors/compact/detector_types.xml" />
+
+  <includes>
+    <gdmlFile ref="elements_o1_v01.xml"/>
+    <gdmlFile ref="materials_ATLAS_o1_v02.xml"/>
+  </includes>
+
+  <define>
+    <constant name="world_size" value="25*m"/>
+    <constant name="world_x" value="world_size"/>
+    <constant name="world_y" value="world_size"/>
+    <constant name="world_z" value="world_size"/>
+
+    <!-- Detector IDs -->
+    <constant name="DetID_ECAL_Barrel" value=" 4"/>
+    <constant name="DetID_ECAL_PSE"    value=" 5"/>
+    <constant name="DetID_ECAL_EMEC1"  value=" 6"/>
+    <constant name="DetID_ECAL_EMEC2"  value=" 7"/>
+    <constant name="DetID_ECAL_EMEC3"  value=" 8"/>
+    <constant name="DetID_HCAL_Barrel" value="10"/>
+    <constant name="DetID_HEC1"        value="11"/>
+    <constant name="DetID_HEC2"        value="12"/>
+    <constant name="DetID_HEC3"        value="13"/>
+    <constant name="DetID_TileExtA"    value="14"/>
+    <constant name="DetID_TileExtB"    value="15"/>
+    <constant name="DetID_PSB"         value="16"/>
+
+    <!-- BUG FOUND running a Zee sample through ddsim (2026-09-28), FIXED via these extra
+         "_Bwd" detector IDs: PSE/EMEC1/2/3 and HEC1/2/3 (all built with the GenericCalEndcap_o1_v01
+         driver) were, despite this port's own comments claiming otherwise, ONLY ever materially
+         present on the +z (A) side. Root cause: the driver unconditionally builds a mirrored A/B
+         pair at +z_pos/-z_pos *inside* each detector's own small, position-offset envelope (added
+         2026-09-04 to fix a different, unrelated overlap problem - see EMEC_ATLAS_o1_v02.xml's
+         info/comment) - and that envelope fix set the driver's internal "zmin" so that z_pos
+         computes to ~0, which collapses BOTH the A and B copies onto the exact same coincident
+         location (verified directly: dd4hep::Detector::detector("EMEC1")'s two placements,
+         "endcap" and the driver's own "EMEC1_B" clone, both report local translation
+         (0,0,~1.8e-15 cm) - i.e. two fully coincident duplicate placements at the *same* location,
+         not two placements at +z_pos and -z_pos as intended). Net effect: every electron/photon
+         going into -z endcap acceptance found nothing there at all (confirmed with
+         TGeoManager::FindNode along several backward Zee-electron trajectories: it resolves to
+         "world_volume", empty, all the way to the -25m world boundary), while the +z side silently
+         got 2x its intended material thickness (harmless for this port's existing validation, which
+         never simulated an actual particle through it, only checked static Rmin/Rmax/Z spans - see
+         compare_with_lorenzetti.py - so this never showed up before). Minimal fix applied: one
+         extra mirrored "_Bwd" detector block per subsystem in EMEC_ATLAS_o1_v02.xml /
+         HEC_ATLAS_o1_v02.xml, envelope repositioned to the mirrored -z location, reusing the same
+         readout collection as its "_A" counterpart (this is why these need their own DetIDs here,
+         distinct from DetID_ECAL_PSE/EMEC1/2/3/HEC1/2/3 above, even though they share a readout).
+         Each "_Bwd" block reintroduces the same coincident-duplicate quirk described above, now at
+         the correct -z location instead of no material at all - i.e. both sides now have the same
+         (2x-nominal-granularity) layer stack the +z side always silently had. This was first
+         worked around (2026-10-05) by halving every slice thickness in EMEC_ATLAS_o1_v02.xml /
+         HEC_ATLAS_o1_v02.xml, which fixes the total material budget but not the granularity (2N
+         thin layers instead of N layers at the real thickness) - confirmed, once HEC1/2/3 were
+         added to the controlled per-event comparison, to still leave a large energy excess in
+         HEC's thick Cu absorber (and, smaller but real, in EMEC3) that thickness-halving alone
+         cannot fix. FULLY fixed (2026-10-22) by patching the shared k4geo driver
+         (GenericCalEndcap_o1_v01_geo.cpp) after all: added an opt-in `singleSided` flag (default
+         off, so every other existing user of this driver is unaffected) that skips the second
+         A/B mirrored copy entirely when the caller already provides its own forward/backward
+         blocks, as this port does. EMEC_ATLAS_o1_v02.xml / HEC_ATLAS_o1_v02.xml now set
+         singleSided="true" on every <dimensions> element and use Lorenzetti's real, un-halved
+         slice thicknesses - see those files' own "GRANULARITY FIX" comments for the full writeup. -->
+    <constant name="DetID_ECAL_PSE_Bwd"   value="17"/>
+    <constant name="DetID_ECAL_EMEC1_Bwd" value="18"/>
+    <constant name="DetID_ECAL_EMEC2_Bwd" value="19"/>
+    <constant name="DetID_ECAL_EMEC3_Bwd" value="20"/>
+    <constant name="DetID_HEC1_Bwd"       value="21"/>
+    <constant name="DetID_HEC2_Bwd"       value="22"/>
+    <constant name="DetID_HEC3_Bwd"       value="23"/>
+  </define>
+
+  <!-- Lorenzetti's world and every envelope are Vacuum (DD4hep's default world material is Air) -->
+  <world material="Vacuum"/>
+
+  <!-- LAr EM barrel (concentric Pb/LAr shells, as in Lorenzetti) -->
+  <include ref="ECalBarrel_ATLAS_o1_v02.xml"/>
+
+  <!-- LAr barrel presampler (needs EMBarrel_dz from ECalBarrel_ATLAS_o1_v02.xml above) -->
+  <include ref="PSB_ATLAS_o1_v02.xml"/>
+
+  <!-- Tile barrel -->
+  <include ref="HCalBarrel_ATLAS_o1_v02.xml"/>
+
+  <!-- Tile extended barrel (A + B sides) -->
+  <include ref="HCalExtendedBarrel_ATLAS_o1_v02.xml"/>
+
+  <!-- LAr EM endcap: PSE + EMEC1/2/3 -->
+  <include ref="EMEC_ATLAS_o1_v02.xml"/>
+
+  <!-- Hadronic endcap: HEC1/2/3 -->
+  <include ref="HEC_ATLAS_o1_v02.xml"/>
+
+  <!-- dead-material budget: PS/LAr/Tile boundaries, barrel-endcap cracks -->
+  <include ref="DeadMaterials_ATLAS_o1_v02.xml"/>
+
+  <plugins>
+    <plugin name="DD4hepVolumeManager"/>
+    <plugin name="InstallSurfaceManager"/>
+  </plugins>
+
+</lccdd>

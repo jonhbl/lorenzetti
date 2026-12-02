@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <info name="ATLAS_PSB" title="ATLAS_PSB, exact transcription of Lorenzetti ECAL.py::getLArBarrelCfg (psb_pv)" author="ported from LZT_ATLAS_GEOMETRY/python/v1/ECAL.py::getLArBarrelCfg (psb_pv)" url="no" status="development" version="0.3">
+    <comment>
+      Built with LorenzettiPlates_o1_v01 (k4geo/detector/calorimeter), which reproduces the two
+      volume builders of Lorenzetti DetectorConstruction_v1.cxx one to one: a Vacuum tube envelope
+      holding plain tube slices. Horizontal plates stack outwards from rmin (absorber first, then
+      gap); vertical plates stack along z from the face looking at the interaction point (gap
+      first, then absorber). Every thickness, radius, z position, layer count and material below
+      is the value in ECAL.py::getLArBarrelCfg (psb_pv); nothing is added and nothing is dropped. Absorber and gap are both
+      sensitive because Lorenzetti CaloHitMaker sums the deposit of the whole volume.
+      Checked with scripts/material_scan_vs_lorenzetti.py (path length per material along rays
+      from the IP, as built vs. the Lorenzetti model). 
+    </comment>
+  </info>
+
+  <define>
+    <constant name="PSB_rmin" value="1460*mm"/>
+  </define>
+
+  <readouts>
+    <readout name="PSBCollection">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+  </readouts>
+
+  <detectors>
+    <detector name="PSB" type="LorenzettiPlates_o1_v01" id="DetID_PSB" readout="PSBCollection" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_BARREL"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="horizontal" rmin="PSB_rmin" dz="EMBarrel_dz"/>
+      <layer repeat="1">
+        <slice material="Vacuum" thickness="0.01*mm" sensitive="yes" vis="lzt_vac_vis"/>
+        <slice material="LAr" thickness="11*mm" sensitive="yes" vis="lzt_lar_vis"/>
+      </layer>
+    </detector>
+  </detectors>
+
+</lccdd>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+
+  <info name="ATLAS_ECalBarrel" title="ATLAS_ECalBarrel, exact transcription of Lorenzetti ECAL.py::getLArBarrelCfg" author="ported from LZT_ATLAS_GEOMETRY/python/v1/ECAL.py::getLArBarrelCfg" url="no" status="development" version="0.3">
+    <comment>
+      Built with LorenzettiPlates_o1_v01 (k4geo/detector/calorimeter), which reproduces the two
+      volume builders of Lorenzetti DetectorConstruction_v1.cxx one to one: a Vacuum tube envelope
+      holding plain tube slices. Horizontal plates stack outwards from rmin (absorber first, then
+      gap); vertical plates stack along z from the face looking at the interaction point (gap
+      first, then absorber). Every thickness, radius, z position, layer count and material below
+      is the value in ECAL.py::getLArBarrelCfg; nothing is added and nothing is dropped. Absorber and gap are both
+      sensitive because Lorenzetti CaloHitMaker sums the deposit of the whole volume.
+      Checked with scripts/material_scan_vs_lorenzetti.py (path length per material along rays
+      from the IP, as built vs. the Lorenzetti model). Replaces the ALLEGRO inclined-plate accordion driver used until 2026-11-13, which built only 79.6 mm of Pb at eta 0 against the 133 mm of the Lorenzetti model and added PCB, steel, glue and a cryostat that Lorenzetti does not have.
+    </comment>
+  </info>
+
+  <define>
+    <constant name="EMBarrel_rmin" value="1500*mm"/>
+    <constant name="EMBarrel_rmax" value="1980*mm"/>
+    <constant name="EMBarrel_dz"   value="3400*mm"/>
+  </define>
+
+  <readouts>
+    <readout name="ECalBarrelReadout">
+      <segmentation type="NoSegmentation"/>
+      <id>system:8,layer:10,slice:4</id>
+    </readout>
+  </readouts>
+
+  <detectors>
+    <detector name="ECalBarrel_ATLAS" type="LorenzettiPlates_o1_v01" id="DetID_ECAL_Barrel" readout="ECalBarrelReadout" vis="lzt_env_vis">
+      <type_flags type="DetType_CALORIMETER + DetType_ELECTROMAGNETIC + DetType_BARREL"/>
+      <sensitive type="calorimeter"/>
+      <dimensions plates="horizontal" rmin="EMBarrel_rmin" dz="EMBarrel_dz"/>
+      <layer repeat="16">
+        <slice material="Lead" thickness="1.51*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="LAr" thickness="4.49*mm" sensitive="yes" vis="lzt_lar_vis"/>
+      </layer>
+      <layer repeat="55">
+        <slice material="Lead" thickness="1.7*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="LAr" thickness="4.3*mm" sensitive="yes" vis="lzt_lar_vis"/>
+      </layer>
+      <layer repeat="9">
+        <slice material="Lead" thickness="1.7*mm" sensitive="yes" vis="lzt_abs_vis"/>
+        <slice material="LAr" thickness="4.3*mm" sensitive="yes" vis="lzt_lar_vis"/>
+      </layer>
+    </detector>
+  </detectors>
+
+</lccdd>
