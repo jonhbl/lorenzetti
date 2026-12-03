@@ -8,9 +8,9 @@
 #
 # Base: the Lorenzetti image (Ubuntu, ROOT, Geant4 11.2.2, DD4hep v01-33, HepMC, Pythia8), pinned to the digest used
 # for the reference runs. On top: k4geo (commit of the reference runs) + the LorenzettiPlates driver, this Lorenzetti
-# checkout, and the two DDG4 plugins of simulation/key4hep/plugins. The base DD4hep is rebuilt with its HepMC3 reader
-# (DDG4HepMC3, against an install of the base image's own HepMC3 sources), so ddsim reads HepMC3 directly. No EDM4hep: ddsim
-# writes DD4hep-native ROOT files.
+# checkout, and the two DDG4 plugins of simulation/key4hep/plugins. The DD4HEP_USE_HEPMC3 reconfigure below builds the
+# DDG4HepMC3 plugin, used by every script here via ddsim's HepMC3 reader (see lib/common.sh). No EDM4hep: ddsim writes
+# DD4hep-native ROOT files.
 # =====================================================================================================================
 FROM --platform=linux/amd64 lorenzetti/lorenzetti@sha256:75bd3a700efc9411af5e4467ae0af217edba3a37e7e3afeb307dba0e2ed3e14c
 

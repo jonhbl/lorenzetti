@@ -100,6 +100,6 @@ for i, (info, sds, tps) in zip(range(tdd.GetEntries()), source):
         hits.push_back(h)
     to.Fill()
     print(f"event {int(info[1])}: {hits.size()} hits, {truth.size()} truth, {seeds.size()} seeds", flush=True)
-to.Write(); fo.Close()
+fo.cd(); to.Write(); fo.Close()  # TTree.Write() writes to gDirectory, which evt_events() left pointed at src
 print("wrote", hit_out, flush=True)
 os._exit(0)  # skip PyROOT teardown (it crashes after the file is closed)
